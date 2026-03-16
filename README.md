@@ -1,6 +1,7 @@
 # The Abenojur Programming Language
 
 Abenojur is a native, Windows-first programming language and toolchain with a readable syntax, a growing standard library, a package manager, FFI support, HTTP/web tooling, DLL exports, ownership-oriented safety checks, and a custom build pipeline.
+Made by ChatGPT Codex 5.4 Reasoning.
 
 The command-line tool is `aben`.
 
