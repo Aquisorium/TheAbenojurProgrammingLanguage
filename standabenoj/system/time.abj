@@ -1,0 +1,30 @@
+import "../ffi/windows/kernel32.abj";
+
+task ticks {
+    give get_tick_count64();
+}
+
+task elapsed_since takes start_ticks {
+    give ticks() - start_ticks;
+}
+
+task seconds_since takes start_ticks {
+    give elapsed_since(start_ticks) / 1000;
+}
+
+task wait_ms takes amount {
+    give sleep_ms(amount);
+}
+
+task yield_now {
+    give wait_ms(0);
+}
+
+task benchmark_start {
+    give ticks();
+}
+
+task benchmark_log takes title, start_ticks {
+    show title + ": " + to_text(elapsed_since(start_ticks)) + "ms";
+    give nothing;
+}

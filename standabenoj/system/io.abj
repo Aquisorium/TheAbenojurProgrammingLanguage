@@ -1,0 +1,72 @@
+task read_line {
+    give input();
+}
+
+task prompt_line takes text {
+    show text;
+    give input();
+}
+
+task read_line_trimmed {
+    give trim_text(input());
+}
+
+task prompt_line_trimmed takes text {
+    show text;
+    give trim_text(input());
+}
+
+task write_line takes text {
+    show text;
+    give nothing;
+}
+
+task cwd {
+    give current_dir();
+}
+
+task change_dir takes path {
+    give set_current_dir(path);
+}
+
+task file_length takes path {
+    give file_size(path);
+}
+
+task remove_file takes path {
+    give delete_file(path);
+}
+
+task copy_file_to takes source, target {
+    give copy_file(source, target);
+}
+
+task move_file_to takes source, target {
+    give move_file(source, target);
+}
+
+task ensure_dir takes path {
+    give make_dir(path);
+}
+
+task has_dir takes path {
+    give dir_exists(path);
+}
+
+task read_or_empty takes path {
+    if file_exists(path) {
+        give read_text(path);
+    }
+    give "";
+}
+
+task write_if_missing takes path, text {
+    if file_exists(path) {
+        give no;
+    }
+    give write_text(path, text);
+}
+
+task ensure_parent_dir takes path {
+    give make_dir(path);
+}

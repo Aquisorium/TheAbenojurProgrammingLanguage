@@ -1,0 +1,113 @@
+import "../standabenoj/prelude.abj";
+
+choice Mode {
+    idle = 1;
+    writing;
+    finished = 9;
+}
+
+structure Person {
+    name;
+    age;
+    mode;
+}
+
+task alloc_note returns owner takes size {
+    give alloc_bytes(size);
+}
+
+task inspect_note takes borrow address {
+    write_u8(address, 65);
+    give read_u8(address);
+}
+
+task release_note takes owner address {
+    free_bytes(address);
+    give nothing;
+}
+
+task background_banner {
+    sleep_ms(10);
+    show "meanwhile task";
+}
+
+task count_large takes values {
+    hold total = 0;
+    hold index = 0;
+    loop while index < size_of(values) {
+        if values[index] == 2 {
+            change index = index + 1;
+            continue;
+        }
+        if values[index] > 3 {
+            change total = total + 1;
+        }
+        if total == 2 {
+            break;
+        }
+        change index = index + 1;
+    }
+    give total;
+}
+
+task start {
+    meanwhile background_banner();
+
+    hold locked banner = "Abenojur";
+
+    show Mode.idle;
+    show Mode.writing;
+    show Mode.finished;
+    show banner;
+
+    hold person = make Person { name = "Abenojur", age = 3, mode = Mode.writing };
+    show person.name;
+    change person.age = person.age + 1;
+    show person.age;
+    show size_of(person);
+
+    hold values = [1, 2, 4, 5, 6];
+    show count_large(values);
+
+    loop times 2 {
+        show "tick";
+    }
+
+    hold note = alloc_note(8);
+    show inspect_note(note);
+    release_note(note);
+
+    hold base = current_path();
+    hold folder = base + "\\build\\aben_showcase";
+    hold file = folder + "\\data.txt";
+    show ensure_dir(folder);
+    show save_text(file, "line one");
+    show append_text_line(file, "line two");
+    show exists(file);
+    show file_length(file) > 0;
+
+    show text_trim("  clean  ");
+    show text_upper("aben");
+    show text_replace("abenojur", "jur", "lang");
+    hold query_left = http_url_encode("name") + "=" + http_url_encode("Aben");
+    hold query_middle = http_url_encode("mode") + "=" + http_url_encode(to_text(person.mode));
+    hold query_right = http_url_encode("age") + "=" + http_url_encode(to_text(person.age));
+    show query_left + "&" + query_middle + "&" + query_right;
+
+    show sha1_text("aben");
+    show sha256_text("aben");
+    show sha512_text("aben");
+    show md5_text("aben");
+    show uuid_text();
+    show random_between(10, 20) >= 10 and random_between(10, 20) <= 20;
+    show first_program_arg();
+    show second_program_arg();
+    show has_program_arg(2);
+
+    unsafe {
+        show get_tick_count64() > 0;
+        show ffi_error_text() == "";
+    }
+
+    sleep_ms(30);
+}

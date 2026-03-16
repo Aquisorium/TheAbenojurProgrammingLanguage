@@ -1,0 +1,61 @@
+task exists takes path {
+    give file_exists(path);
+}
+
+task dir_exists_at takes path {
+    give dir_exists(path);
+}
+
+task make_dir_at takes path {
+    give make_dir(path);
+}
+
+task delete_at takes path {
+    give delete_file(path);
+}
+
+task copy_to takes source, target {
+    give copy_file(source, target);
+}
+
+task move_to takes source, target {
+    give move_file(source, target);
+}
+
+task size_of_file takes path {
+    give file_size(path);
+}
+
+task current_path {
+    give current_dir();
+}
+
+task read_all takes path {
+    give read_text(path);
+}
+
+task write_all takes path, text {
+    give write_text(path, text);
+}
+
+task append_all takes path, text {
+    give append_text(path, text);
+}
+
+task append_line takes path, text {
+    give append_text(path, text + "\n");
+}
+
+task read_or_blank takes path {
+    if exists(path) {
+        give read_text(path);
+    }
+    give "";
+}
+
+task ensure_text takes path, text {
+    if exists(path) {
+        give yes;
+    }
+    give write_text(path, text);
+}

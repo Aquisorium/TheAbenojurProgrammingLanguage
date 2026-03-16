@@ -1,0 +1,23 @@
+extern library kernel32_native from "kernel32.dll";
+extern task Kernel32GetCurrentProcessId returns number from kernel32_native bind "GetCurrentProcessId";
+extern task Kernel32GetTickCount64 returns number from kernel32_native bind "GetTickCount64";
+extern task Kernel32Sleep takes number amount returns void from kernel32_native bind "Sleep";
+
+task get_current_process_id {
+    unsafe {
+        give Kernel32GetCurrentProcessId();
+    }
+}
+
+task get_tick_count64 {
+    unsafe {
+        give Kernel32GetTickCount64();
+    }
+}
+
+task sleep_ffi takes amount {
+    unsafe {
+        Kernel32Sleep(amount);
+        give nothing;
+    }
+}

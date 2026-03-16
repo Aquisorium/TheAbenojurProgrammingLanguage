@@ -1,0 +1,11 @@
+<compilemainfile>
+'main.abj'
+
+<binname>
+'harbor_package_app'
+
+<type>
+'exe'
+
+<deps>
+harborweb

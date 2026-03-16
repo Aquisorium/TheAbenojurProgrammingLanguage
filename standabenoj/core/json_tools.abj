@@ -1,0 +1,53 @@
+import "text_tools.abj";
+
+task json_escape takes text {
+    hold value = replace_text(text, "\\", "\\\\");
+    change value = replace_text(value, "\"", "\\\"");
+    change value = replace_text(value, "\r", "\\r");
+    change value = replace_text(value, "\n", "\\n");
+    change value = replace_text(value, "\t", "\\t");
+    give value;
+}
+
+task json_text takes text {
+    give "\"" + json_escape(text) + "\"";
+}
+
+task json_number takes value {
+    give to_text(value);
+}
+
+task json_bool takes value {
+    if value {
+        give "true";
+    }
+    give "false";
+}
+
+task json_pair_text takes key, value {
+    give json_text(key) + ":" + json_text(value);
+}
+
+task json_pair_number takes key, value {
+    give json_text(key) + ":" + json_number(value);
+}
+
+task json_pair_bool takes key, value {
+    give json_text(key) + ":" + json_bool(value);
+}
+
+task json_object2 takes left, right {
+    give "{" + left + "," + right + "}";
+}
+
+task json_object3 takes first, second, third {
+    give "{" + first + "," + second + "," + third + "}";
+}
+
+task json_array2 takes first, second {
+    give "[" + first + "," + second + "]";
+}
+
+task json_array3 takes first, second, third {
+    give "[" + first + "," + second + "," + third + "]";
+}

@@ -1,0 +1,42 @@
+task as_text takes value {
+    give to_text(value);
+}
+
+task number_text takes value {
+    give to_text(value);
+}
+
+task bool_text takes value {
+    give to_text(value);
+}
+
+task number_array_text takes values {
+    give to_text(values);
+}
+
+task bool_array_text takes values {
+    give to_text(values);
+}
+
+task ask_text {
+    give input();
+}
+
+task load_text takes path {
+    give read_text(path);
+}
+
+task load_if_present takes path {
+    if file_exists(path) {
+        give read_text(path);
+    }
+    give "";
+}
+
+task save_text takes path, text {
+    give write_text(path, text);
+}
+
+task append_text_line takes path, text {
+    give append_text(path, text + "\n");
+}

@@ -1,0 +1,65 @@
+task program_arg_count {
+    give args_count();
+}
+
+task program_arg takes index {
+    give arg_at(index);
+}
+
+task has_program_arg takes index {
+    give index >= 0 and index < program_arg_count();
+}
+
+task program_arg_or takes index, fallback {
+    if has_program_arg(index) {
+        give program_arg(index);
+    }
+    give fallback;
+}
+
+task first_program_arg {
+    give program_arg_or(0, "");
+}
+
+task second_program_arg {
+    give program_arg_or(1, "");
+}
+
+task third_program_arg {
+    give program_arg_or(2, "");
+}
+
+task program_arg_equals takes index, expected {
+    give program_arg_or(index, "") == expected;
+}
+
+task program_arg_starts takes index, prefix {
+    give text_starts_with(program_arg_or(index, ""), prefix);
+}
+
+task program_has_flag takes flag {
+    hold index = 0;
+
+    loop while index < program_arg_count() {
+        if program_arg(index) == flag {
+            give yes;
+        }
+        change index = index + 1;
+    }
+
+    give no;
+}
+
+task program_value_after takes flag, fallback {
+    hold index = 0;
+    hold count = program_arg_count();
+
+    loop while index < count - 1 {
+        if program_arg(index) == flag {
+            give program_arg(index + 1);
+        }
+        change index = index + 1;
+    }
+
+    give fallback;
+}

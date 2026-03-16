@@ -1,0 +1,27 @@
+task task_ready takes handle {
+    give task_done(handle);
+}
+
+task task_wait_ms takes handle, amount {
+    give task_wait(handle, amount);
+}
+
+task task_failed takes handle {
+    give text_trim(task_error(handle)) != "";
+}
+
+task task_error_or takes handle, fallback {
+    hold problem = text_trim(task_error(handle));
+    if problem == "" {
+        give fallback;
+    }
+    give problem;
+}
+
+task await_text_or takes handle, fallback {
+    hold problem = text_trim(task_error(handle));
+    if problem != "" {
+        give fallback;
+    }
+    give await_text(handle);
+}

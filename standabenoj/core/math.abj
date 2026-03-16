@@ -1,0 +1,62 @@
+task abs takes value {
+    if value < 0 {
+        give 0 - value;
+    }
+    give value;
+}
+
+task max takes left, right {
+    if left > right {
+        give left;
+    }
+    give right;
+}
+
+task min takes left, right {
+    if left < right {
+        give left;
+    }
+    give right;
+}
+
+task clamp takes value, low, high {
+    if value < low {
+        give low;
+    }
+    if value > high {
+        give high;
+    }
+    give value;
+}
+
+task sum_array takes values {
+    hold index = 0;
+    hold total = 0;
+
+    loop while index < size_of(values) {
+        change total = total + values[index];
+        change index = index + 1;
+    }
+
+    give total;
+}
+
+task power takes base, exponent {
+    give math_pow(base, exponent);
+}
+
+task sqrt_floor takes value {
+    give math_sqrt_floor(value);
+}
+
+task max_fast takes left, right {
+    give math_max(left, right);
+}
+
+task min_fast takes left, right {
+    give math_min(left, right);
+}
+
+task clamp_fast takes value, low, high {
+    give math_clamp(value, low, high);
+}

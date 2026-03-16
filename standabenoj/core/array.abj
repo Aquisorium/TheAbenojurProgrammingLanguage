@@ -1,0 +1,60 @@
+task first takes values {
+    give values[0];
+}
+
+task last_index takes values {
+    give size_of(values) - 1;
+}
+
+task last takes values {
+    give values[last_index(values)];
+}
+
+task is_empty takes values {
+    give size_of(values) == 0;
+}
+
+task index_of_number takes values, target {
+    hold index = 0;
+
+    loop while index < size_of(values) {
+        if values[index] == target {
+            give index;
+        }
+        change index = index + 1;
+    }
+
+    give -1;
+}
+
+task contains_number takes values, target {
+    give index_of_number(values, target) != -1;
+}
+
+task count_number takes values, target {
+    hold index = 0;
+    hold total = 0;
+
+    loop while index < size_of(values) {
+        if values[index] == target {
+            change total = total + 1;
+        }
+        change index = index + 1;
+    }
+
+    give total;
+}
+
+task count_yes takes values {
+    hold index = 0;
+    hold total = 0;
+
+    loop while index < size_of(values) {
+        if values[index] == yes {
+            change total = total + 1;
+        }
+        change index = index + 1;
+    }
+
+    give total;
+}

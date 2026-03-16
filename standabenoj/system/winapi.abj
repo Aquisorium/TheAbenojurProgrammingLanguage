@@ -1,0 +1,29 @@
+task sleep_ms takes amount {
+    unsafe {
+        winapi_sleep(amount);
+    }
+}
+
+task message_box takes title, body {
+    unsafe {
+        give winapi_message(title, body);
+    }
+}
+
+task shell_run takes command {
+    unsafe {
+        give winapi_shell(command);
+    }
+}
+
+task shell_capture takes command {
+    unsafe {
+        give unsafe_shell_capture(command);
+    }
+}
+
+task open_target takes target {
+    unsafe {
+        give winapi_open(target);
+    }
+}

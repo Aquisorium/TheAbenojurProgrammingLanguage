@@ -1,0 +1,39 @@
+import "../cffi.abj";
+import "../../system/memory.abj";
+
+extern library user32_native from "user32.dll";
+extern task User32MessageBoxA takes ptr hwnd, cstring text, cstring title, number kind returns number from user32_native bind "MessageBoxA";
+extern task User32FindWindowA takes ptr class_name, cstring title returns ptr from user32_native bind "FindWindowA";
+extern task User32PostMessageA takes ptr hwnd, number message, usize wparam, number lparam returns bool from user32_native bind "PostMessageA";
+
+task message_box_ffi takes title, body, kind {
+    hold title_ptr = text_ptr(title);
+    hold body_ptr = text_ptr(body);
+    unsafe {
+        give User32MessageBoxA(0, body_ptr, title_ptr, kind);
+    }
+}
+
+task find_window takes title {
+    hold title_ptr = text_ptr(title);
+    unsafe {
+        give User32FindWindowA(0, title_ptr);
+    }
+}
+
+task post_message takes hwnd, message, wparam, lparam {
+    unsafe {
+        if User32PostMessageA(hwnd, message, wparam, lparam) {
+            give 1;
+        }
+        give 0;
+    }
+}
+
+task close_window takes title {
+    hold hwnd = find_window(title);
+    if hwnd == 0 {
+        give 0;
+    }
+    give post_message(hwnd, 16, 0, 0);
+}

@@ -1,0 +1,233 @@
+import "../system/fs.abj";
+import "../system/io.abj";
+import "../core/text_tools.abj";
+import "../core/path_tools.abj";
+
+task harbor_http_local takes port {
+    unsafe {
+        give webserver_bind("http://localhost:" + to_text(port) + "/");
+    }
+}
+
+task harbor_http_all takes port {
+    unsafe {
+        give webserver_bind("http://*:" + to_text(port) + "/");
+    }
+}
+
+task harbor_https_local takes port {
+    unsafe {
+        give webserver_bind("https://localhost:" + to_text(port) + "/");
+    }
+}
+
+task harbor_https_all takes port {
+    unsafe {
+        give webserver_bind("https://*:" + to_text(port) + "/");
+    }
+}
+
+task harbor_limit takes server, max_requests, window_seconds {
+    unsafe {
+        give webserver_set_rate_limit(server, max_requests, window_seconds);
+    }
+}
+
+task harbor_next takes server {
+    unsafe {
+        give webserver_receive(server);
+    }
+}
+
+task harbor_close takes server {
+    unsafe {
+        give webserver_close(server);
+    }
+}
+
+task harbor_method {
+    unsafe {
+        give webserver_last_method();
+    }
+}
+
+task harbor_path {
+    unsafe {
+        give webserver_last_path();
+    }
+}
+
+task harbor_query {
+    unsafe {
+        give webserver_last_query();
+    }
+}
+
+task harbor_body {
+    unsafe {
+        give webserver_last_body();
+    }
+}
+
+task harbor_header takes name {
+    unsafe {
+        give webserver_last_header(name);
+    }
+}
+
+task harbor_remote {
+    unsafe {
+        give webserver_last_remote_address();
+    }
+}
+
+task harbor_log_request {
+    show harbor_method() + " " + harbor_path() + " from " + harbor_remote();
+    give nothing;
+}
+
+task harbor_is_get takes path {
+    give harbor_method() == "GET" and harbor_path() == path;
+}
+
+task harbor_is_post takes path {
+    give harbor_method() == "POST" and harbor_path() == path;
+}
+
+task harbor_path_starts takes prefix {
+    give starts_text(harbor_path(), prefix);
+}
+
+task harbor_reply_json_status takes server, code, status_text_value, body {
+    unsafe {
+        webserver_set_status(code);
+        webserver_set_status_text(status_text_value);
+        webserver_clear_headers();
+        webserver_add_header("Content-Type", "application/json");
+        give webserver_reply(server, body);
+    }
+}
+
+task harbor_reply_method_not_allowed takes server, body {
+    unsafe {
+        webserver_set_status(405);
+        webserver_set_status_text("Method Not Allowed");
+        webserver_clear_headers();
+        webserver_add_header("Content-Type", "text/plain; charset=utf-8");
+        give webserver_reply(server, body);
+    }
+}
+
+task harbor_try_cors_preflight takes server {
+    if harbor_method() == "OPTIONS" {
+        unsafe {
+            webserver_set_status(204);
+            webserver_set_status_text("No Content");
+            webserver_clear_headers();
+            webserver_add_header("Access-Control-Allow-Origin", "*");
+            webserver_add_header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+            webserver_add_header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+            give webserver_reply(server, "");
+        }
+    }
+    give no;
+}
+
+task harbor_guess_content_type takes path {
+    if ends_text(path, ".html") {
+        give "text/html; charset=utf-8";
+    }
+    if ends_text(path, ".css") {
+        give "text/css; charset=utf-8";
+    }
+    if ends_text(path, ".js") {
+        give "application/javascript; charset=utf-8";
+    }
+    if ends_text(path, ".json") {
+        give "application/json";
+    }
+    if ends_text(path, ".svg") {
+        give "image/svg+xml";
+    }
+    if ends_text(path, ".txt") {
+        give "text/plain; charset=utf-8";
+    }
+    if ends_text(path, ".png") {
+        give "image/png";
+    }
+    if ends_text(path, ".jpg") {
+        give "image/jpeg";
+    }
+    if ends_text(path, ".jpeg") {
+        give "image/jpeg";
+    }
+    if ends_text(path, ".ico") {
+        give "image/x-icon";
+    }
+    give "application/octet-stream";
+}
+
+task harbor_safe_public_path takes root {
+    hold incoming = harbor_path();
+    if incoming == "/" {
+        give root + "\\index.html";
+    }
+    if starts_text(incoming, "/") {
+        change incoming = after_text(incoming, "/");
+    }
+    if has_piece(incoming, "..") {
+        give "";
+    }
+    hold file_path = replace_text(incoming, "/", "\\");
+    give root + "\\" + file_path;
+}
+
+task harbor_serve_file takes server, file_path {
+    if exists(file_path) {
+        hold body = read_all(file_path);
+        hold content_type = harbor_guess_content_type(file_path);
+        unsafe {
+            webserver_set_status(200);
+            webserver_set_status_text("OK");
+            webserver_clear_headers();
+            webserver_add_header("Content-Type", content_type);
+            webserver_add_header("Cache-Control", "no-cache");
+            give webserver_reply(server, body);
+        }
+    }
+
+    unsafe {
+        webserver_set_status(404);
+        webserver_set_status_text("Not Found");
+        webserver_clear_headers();
+        webserver_add_header("Content-Type", "text/plain; charset=utf-8");
+        give webserver_reply(server, "file not found");
+    }
+}
+
+task harbor_serve_public takes server, root {
+    hold file_path = harbor_safe_public_path(root);
+    if is_blank(file_path) {
+        unsafe {
+            webserver_set_status(400);
+            webserver_set_status_text("Bad Request");
+            webserver_clear_headers();
+            webserver_add_header("Content-Type", "text/plain; charset=utf-8");
+            give webserver_reply(server, "invalid path");
+        }
+    }
+    give harbor_serve_file(server, file_path);
+}
+
+task harbor_boot_site takes root {
+    give ensure_dir(root);
+}
+
+task harbor_render_json_info takes title, port {
+    hold body = "{\"name\":\"";
+    change body = body + title;
+    change body = body + "\",\"framework\":\"Harbor\",\"port\":";
+    change body = body + to_text(port);
+    change body = body + ",\"ok\":true}";
+    give body;
+}

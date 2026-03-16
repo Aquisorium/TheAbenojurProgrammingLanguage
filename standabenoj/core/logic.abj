@@ -1,0 +1,40 @@
+task flip takes value {
+    if value {
+        give no;
+    }
+    give yes;
+}
+
+task number_is_even takes value {
+    give value % 2 == 0;
+}
+
+task number_is_odd takes value {
+    give value % 2 != 0;
+}
+
+task all_yes takes values {
+    hold index = 0;
+
+    loop while index < size_of(values) {
+        if values[index] == no {
+            give no;
+        }
+        change index = index + 1;
+    }
+
+    give yes;
+}
+
+task any_yes takes values {
+    hold index = 0;
+
+    loop while index < size_of(values) {
+        if values[index] == yes {
+            give yes;
+        }
+        change index = index + 1;
+    }
+
+    give no;
+}

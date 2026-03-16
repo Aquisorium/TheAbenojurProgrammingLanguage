@@ -1,0 +1,19 @@
+task roundtrip_text takes url, text {
+    give websocket_roundtrip(url, text);
+}
+
+task roundtrip_json takes url, text {
+    give websocket_roundtrip(url, text);
+}
+
+task ping_text takes url {
+    give websocket_roundtrip(url, "ping");
+}
+
+task send_and_trim takes url, text {
+    give trim_text(websocket_roundtrip(url, text));
+}
+
+task has_reply takes url, text {
+    give has_text(websocket_roundtrip(url, text));
+}

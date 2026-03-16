@@ -1,0 +1,31 @@
+import "harbor/harbor.abj";
+
+task start {
+    hold title = "Harbor Package App";
+    hold root = harbor_site_root();
+    show harbor_boot_site(root);
+
+    hold server = harbor_http_local(8091);
+    if server == 0 {
+        show "harbor package app failed to bind localhost:8091";
+        give nothing;
+    }
+
+    show harbor_limit(server, 60, 60);
+    harbor_log_banner_plain(title, 8091);
+
+    loop while harbor_next(server) {
+        harbor_log_request();
+
+        if harbor_try_builtin_routes_plain(server, root) {
+            continue;
+        }
+
+        if harbor_route_get("/api") {
+            show harbor_reply_api_info_plain(server, title, 8091);
+            continue;
+        }
+
+        show harbor_not_found_plain(server);
+    }
+}

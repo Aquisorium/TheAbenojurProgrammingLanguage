@@ -1,0 +1,42 @@
+import "./harbor.abj";
+
+task start {
+    hold title = "Abenojur Harbor Demo";
+    hold root = harbor_site_root();
+    show harbor_boot_site(root);
+
+    hold server = harbor_http_local(8088);
+    if server == 0 {
+        show "harbor failed to bind localhost:8088";
+        show "tip: close the old process or change the port";
+        give nothing;
+    }
+
+    show harbor_limit(server, 120, 60);
+    harbor_log_banner_plain(title, 8088);
+
+    loop while harbor_next(server) {
+        harbor_log_request();
+
+        if harbor_try_builtin_routes_plain(server, root) {
+            continue;
+        }
+
+        if harbor_route_get("/api") {
+            show harbor_reply_api_info_plain(server, title, 8088);
+            continue;
+        }
+
+        if harbor_route_post("/api/echo") {
+            if not harbor_require_json_body(server) {
+                continue;
+            }
+            show harbor_send_json(server, 200, "OK", harbor_body());
+            continue;
+        }
+
+        show harbor_not_found_plain(server);
+    }
+
+    show "harbor stopped";
+}

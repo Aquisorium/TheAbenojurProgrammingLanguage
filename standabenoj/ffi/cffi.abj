@@ -1,0 +1,139 @@
+task load_library returns owner takes path {
+    unsafe {
+        give ffi_load_library(path);
+    }
+}
+
+task main_module {
+    unsafe {
+        give 0;
+    }
+}
+
+task free_library takes owner module_handle {
+    unsafe {
+        give ffi_free_library(module_handle);
+    }
+}
+
+task load_symbol takes module_handle, name {
+    unsafe {
+        give ffi_get_symbol(module_handle, name);
+    }
+}
+
+task load_main_symbol takes name {
+    unsafe {
+        give ffi_get_symbol(0, name);
+    }
+}
+
+task ffi_error {
+    unsafe {
+        give ffi_last_error();
+    }
+}
+
+task ffi_error_text {
+    unsafe {
+        give ffi_last_error_text();
+    }
+}
+
+task call0 takes symbol {
+    unsafe {
+        give ffi_call0(symbol);
+    }
+}
+
+task call1 takes symbol, arg0 {
+    unsafe {
+        give ffi_call1(symbol, arg0);
+    }
+}
+
+task call2 takes symbol, arg0, arg1 {
+    unsafe {
+        give ffi_call2(symbol, arg0, arg1);
+    }
+}
+
+task call3 takes symbol, arg0, arg1, arg2 {
+    unsafe {
+        give ffi_call3(symbol, arg0, arg1, arg2);
+    }
+}
+
+task call4 takes symbol, arg0, arg1, arg2, arg3 {
+    unsafe {
+        give ffi_call4(symbol, arg0, arg1, arg2, arg3);
+    }
+}
+
+task call5 takes symbol, arg0, arg1, arg2, arg3, arg4 {
+    unsafe {
+        give ffi_call5(symbol, arg0, arg1, arg2, arg3, arg4);
+    }
+}
+
+task call6 takes symbol, arg0, arg1, arg2, arg3, arg4, arg5 {
+    unsafe {
+        give ffi_call6(symbol, arg0, arg1, arg2, arg3, arg4, arg5);
+    }
+}
+
+task call_bool0 takes symbol {
+    give call0(symbol) != 0;
+}
+
+task call_bool1 takes symbol, arg0 {
+    give call1(symbol, arg0) != 0;
+}
+
+task call_bool2 takes symbol, arg0, arg1 {
+    give call2(symbol, arg0, arg1) != 0;
+}
+
+task call_bool3 takes symbol, arg0, arg1, arg2 {
+    give call3(symbol, arg0, arg1, arg2) != 0;
+}
+
+task call_bool4 takes symbol, arg0, arg1, arg2, arg3 {
+    give call4(symbol, arg0, arg1, arg2, arg3) != 0;
+}
+
+task call_bool5 takes symbol, arg0, arg1, arg2, arg3, arg4 {
+    give call5(symbol, arg0, arg1, arg2, arg3, arg4) != 0;
+}
+
+task call_bool6 takes symbol, arg0, arg1, arg2, arg3, arg4, arg5 {
+    give call6(symbol, arg0, arg1, arg2, arg3, arg4, arg5) != 0;
+}
+
+task call_text0 takes symbol {
+    give read_c_text(call0(symbol));
+}
+
+task call_text1 takes symbol, arg0 {
+    give read_c_text(call1(symbol, arg0));
+}
+
+task call_text2 takes symbol, arg0, arg1 {
+    give read_c_text(call2(symbol, arg0, arg1));
+}
+
+task call_text3 takes symbol, arg0, arg1, arg2 {
+    give read_c_text(call3(symbol, arg0, arg1, arg2));
+}
+
+task call_text4 takes symbol, arg0, arg1, arg2, arg3 {
+    give read_c_text(call4(symbol, arg0, arg1, arg2, arg3));
+}
+
+task symbol_exists takes module_handle, name {
+    give load_symbol(module_handle, name) != 0;
+}
+
+task main_symbol_exists takes name {
+    give load_main_symbol(name) != 0;
+}

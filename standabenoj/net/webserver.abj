@@ -1,0 +1,269 @@
+task serve_text_once takes port, body {
+    unsafe {
+        give webserver_reply_once(port, body);
+    }
+}
+
+task wait_path_once takes port {
+    unsafe {
+        give webserver_accept_once(port);
+    }
+}
+
+task request_method {
+    unsafe {
+        give webserver_last_method();
+    }
+}
+
+task request_path {
+    unsafe {
+        give webserver_last_path();
+    }
+}
+
+task request_query {
+    unsafe {
+        give webserver_last_query();
+    }
+}
+
+task request_body {
+    unsafe {
+        give webserver_last_body();
+    }
+}
+
+task request_headers {
+    unsafe {
+        give webserver_all_headers();
+    }
+}
+
+task request_header takes name {
+    unsafe {
+        give webserver_last_header(name);
+    }
+}
+
+task request_remote_address {
+    unsafe {
+        give webserver_last_remote_address();
+    }
+}
+
+task route_is takes method, path {
+    give request_method() == method and request_path() == path;
+}
+
+task route_get takes path {
+    give route_is("GET", path);
+}
+
+task route_post takes path {
+    give route_is("POST", path);
+}
+
+task route_put takes path {
+    give route_is("PUT", path);
+}
+
+task route_patch takes path {
+    give route_is("PATCH", path);
+}
+
+task route_delete takes path {
+    give route_is("DELETE", path);
+}
+
+task set_status takes code {
+    unsafe {
+        give webserver_set_status(code);
+    }
+}
+
+task set_status_text takes text {
+    unsafe {
+        give webserver_set_status_text(text);
+    }
+}
+
+task clear_reply_headers {
+    unsafe {
+        give webserver_clear_headers();
+    }
+}
+
+task add_reply_header takes name, value {
+    unsafe {
+        give webserver_add_header(name, value);
+    }
+}
+
+task reply_text_type {
+    give add_reply_header("Content-Type", "text/plain; charset=utf-8");
+}
+
+task reply_json_type {
+    give add_reply_header("Content-Type", "application/json");
+}
+
+task reply_html_type {
+    give add_reply_header("Content-Type", "text/html; charset=utf-8");
+}
+
+task reply_file_type takes value {
+    give add_reply_header("Content-Type", value);
+}
+
+task reply_cache takes value {
+    give add_reply_header("Cache-Control", value);
+}
+
+task reply_last takes body {
+    unsafe {
+        give webserver_reply_last(body);
+    }
+}
+
+task reply_json takes body {
+    clear_reply_headers();
+    reply_json_type();
+    give reply_last(body);
+}
+
+task reply_ok_text takes body {
+    set_status(200);
+    set_status_text("OK");
+    clear_reply_headers();
+    reply_text_type();
+    give reply_last(body);
+}
+
+task reply_created_text takes body {
+    set_status(201);
+    set_status_text("Created");
+    clear_reply_headers();
+    reply_text_type();
+    give reply_last(body);
+}
+
+task reply_not_found takes body {
+    set_status(404);
+    set_status_text("Not Found");
+    clear_reply_headers();
+    reply_text_type();
+    give reply_last(body);
+}
+
+task reply_bad_request takes body {
+    set_status(400);
+    set_status_text("Bad Request");
+    clear_reply_headers();
+    reply_text_type();
+    give reply_last(body);
+}
+
+task reply_method_not_allowed takes body {
+    set_status(405);
+    set_status_text("Method Not Allowed");
+    clear_reply_headers();
+    reply_text_type();
+    give reply_last(body);
+}
+
+task reply_too_many_requests takes body {
+    set_status(429);
+    set_status_text("Too Many Requests");
+    clear_reply_headers();
+    reply_text_type();
+    give reply_last(body);
+}
+
+task bind_server takes prefix {
+    unsafe {
+        give webserver_bind(prefix);
+    }
+}
+
+task receive_request takes server {
+    unsafe {
+        give webserver_receive(server);
+    }
+}
+
+task reply_server takes server, body {
+    unsafe {
+        give webserver_reply(server, body);
+    }
+}
+
+task close_server takes server {
+    unsafe {
+        give webserver_close(server);
+    }
+}
+
+task set_rate_limit takes server, max_requests, window_seconds {
+    unsafe {
+        give webserver_set_rate_limit(server, max_requests, window_seconds);
+    }
+}
+
+task clear_rate_limit takes server {
+    unsafe {
+        give webserver_clear_rate_limit(server);
+    }
+}
+
+task prefix_http_local takes port {
+    give "http://localhost:" + to_text(port) + "/";
+}
+
+task prefix_http_all takes port {
+    give "http://*:" + to_text(port) + "/";
+}
+
+task prefix_https_local takes port {
+    give "https://localhost:" + to_text(port) + "/";
+}
+
+task prefix_https_all takes port {
+    give "https://*:" + to_text(port) + "/";
+}
+
+task serve_http_local takes port {
+    give bind_server(prefix_http_local(port));
+}
+
+task serve_http_all takes port {
+    give bind_server(prefix_http_all(port));
+}
+
+task serve_https_local takes port {
+    give bind_server(prefix_https_local(port));
+}
+
+task serve_https_all takes port {
+    give bind_server(prefix_https_all(port));
+}
+
+task next_request takes server {
+    give receive_request(server);
+}
+
+task reply_server_ok_text takes server, body {
+    set_status(200);
+    set_status_text("OK");
+    clear_reply_headers();
+    reply_text_type();
+    give reply_server(server, body);
+}
+
+task reply_server_json takes server, body {
+    set_status(200);
+    set_status_text("OK");
+    clear_reply_headers();
+    reply_json_type();
+    give reply_server(server, body);
+}

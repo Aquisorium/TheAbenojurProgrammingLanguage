@@ -1,0 +1,64 @@
+task sha256_text takes text {
+    give crypto_sha256(text);
+}
+
+task sha1_text takes text {
+    give crypto_sha1(text);
+}
+
+task sha512_text takes text {
+    give crypto_sha512(text);
+}
+
+task md5_text takes text {
+    give crypto_md5(text);
+}
+
+task random_number {
+    give crypto_random_number();
+}
+
+task random_between takes low, high {
+    give crypto_random_between(low, high);
+}
+
+task random_hex takes size {
+    give crypto_random_hex(size);
+}
+
+task uuid_text {
+    give crypto_uuid_v4();
+}
+
+task random_u32 {
+    give random_number() % 4294967296;
+}
+
+task random_bool {
+    give random_between(0, 1) == 1;
+}
+
+task random_port takes low, high {
+    hold start = low;
+    hold end = high;
+    if start < 1 {
+        change start = 1;
+    }
+    if end > 65535 {
+        change end = 65535;
+    }
+    give random_between(start, end);
+}
+
+task secure_token takes byte_count {
+    give random_hex(byte_count);
+}
+
+task hash_bundle takes text {
+    hold first = "sha1=" + sha1_text(text);
+    hold second = first + ";sha256=";
+    hold third = second + sha256_text(text);
+    hold fourth = third + ";sha512=";
+    hold fifth = fourth + sha512_text(text);
+    give fifth + ";md5=" + md5_text(text);
+}

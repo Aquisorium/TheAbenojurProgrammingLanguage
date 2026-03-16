@@ -1,0 +1,40 @@
+import "math.abj";
+
+task sign takes value {
+    if value < 0 {
+        give -1;
+    }
+    if value > 0 {
+        give 1;
+    }
+    give 0;
+}
+
+task between takes value, low, high {
+    if value < low {
+        give no;
+    }
+    if value > high {
+        give no;
+    }
+    give yes;
+}
+
+task average_floor takes values {
+    if size_of(values) == 0 {
+        give 0;
+    }
+    give sum_array(values) / size_of(values);
+}
+
+task sum_range takes start_value, end_value {
+    hold current = start_value;
+    hold total = 0;
+
+    loop while current <= end_value {
+        change total = total + current;
+        change current = current + 1;
+    }
+
+    give total;
+}

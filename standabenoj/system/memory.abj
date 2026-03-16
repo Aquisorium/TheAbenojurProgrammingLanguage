@@ -1,0 +1,71 @@
+task alloc_bytes returns owner takes size {
+    unsafe {
+        give memory_alloc(size);
+    }
+}
+
+task free_bytes takes owner address {
+    unsafe {
+        give memory_free(address);
+    }
+}
+
+task fill_bytes takes address, value, size {
+    unsafe {
+        give memory_fill(address, value, size);
+    }
+}
+
+task copy_bytes takes destination, source, size {
+    unsafe {
+        give memory_copy(destination, source, size);
+    }
+}
+
+task read_u8 takes address {
+    unsafe {
+        give memory_read8(address);
+    }
+}
+
+task write_u8 takes address, value {
+    unsafe {
+        give memory_write8(address, value);
+    }
+}
+
+task read_u32 takes address {
+    unsafe {
+        give memory_read32(address);
+    }
+}
+
+task write_u32 takes address, value {
+    unsafe {
+        give memory_write32(address, value);
+    }
+}
+
+task read_u64 takes address {
+    unsafe {
+        give memory_read64(address);
+    }
+}
+
+task write_u64 takes address, value {
+    unsafe {
+        give memory_write64(address, value);
+    }
+}
+
+task text_ptr takes text {
+    unsafe {
+        give text_address(text);
+    }
+}
+
+task read_c_text takes address {
+    unsafe {
+        give memory_read_cstring(address);
+    }
+}

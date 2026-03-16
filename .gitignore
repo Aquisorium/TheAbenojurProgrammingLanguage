@@ -1,0 +1,11 @@
+build/
+.programdeps/
+*.exe
+*.dll
+*.lib
+*.obj
+*.exp
+*.pdb
+*.tmp
+examples/package_app/build/
+examples/package_app/.programdeps/

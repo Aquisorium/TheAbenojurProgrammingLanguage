@@ -1,0 +1,4 @@
+task start {
+    showsl "red/$Info$/red white/$: $/white";
+    show "green/$OK$/green";
+}

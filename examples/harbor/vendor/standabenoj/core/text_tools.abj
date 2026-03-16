@@ -1,0 +1,59 @@
+task text_length takes text {
+    give size_of(text);
+}
+
+task is_blank takes text {
+    give size_of(text) == 0;
+}
+
+task has_text takes text {
+    give size_of(text) != 0;
+}
+
+task same_size_text takes left, right {
+    give size_of(left) == size_of(right);
+}
+
+task longer_text takes left, right {
+    give size_of(left) > size_of(right);
+}
+
+task upper_text takes text {
+    give text_upper(text);
+}
+
+task lower_text takes text {
+    give text_lower(text);
+}
+
+task trim_text takes text {
+    give text_trim(text);
+}
+
+task has_piece takes text, piece {
+    give text_contains(text, piece);
+}
+
+task starts_text takes text, piece {
+    give text_starts_with(text, piece);
+}
+
+task ends_text takes text, piece {
+    give text_ends_with(text, piece);
+}
+
+task find_text takes text, piece {
+    give text_find(text, piece);
+}
+
+task before_text takes text, piece {
+    give text_before(text, piece);
+}
+
+task after_text takes text, piece {
+    give text_after(text, piece);
+}
+
+task replace_text takes text, source_piece, target_piece {
+    give text_replace(text, source_piece, target_piece);
+}

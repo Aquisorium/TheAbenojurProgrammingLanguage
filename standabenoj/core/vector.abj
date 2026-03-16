@@ -1,0 +1,86 @@
+structure Vec2 {
+    x;
+    y;
+}
+
+structure Vec3 {
+    x;
+    y;
+    z;
+}
+
+structure Rect {
+    x;
+    y;
+    width;
+    height;
+}
+
+task vec2 takes x, y {
+    give make Vec2 { x = x, y = y };
+}
+
+task vec3 takes x, y, z {
+    give make Vec3 { x = x, y = y, z = z };
+}
+
+task rect takes x, y, width, height {
+    give make Rect { x = x, y = y, width = width, height = height };
+}
+
+task vec2_add takes left, right {
+    give make Vec2 { x = left.x + right.x, y = left.y + right.y };
+}
+
+task vec2_sub takes left, right {
+    give make Vec2 { x = left.x - right.x, y = left.y - right.y };
+}
+
+task vec2_scale takes value, amount {
+    give make Vec2 { x = value.x * amount, y = value.y * amount };
+}
+
+task vec2_dot takes left, right {
+    give left.x * right.x + left.y * right.y;
+}
+
+task vec2_length_sq takes value {
+    give vec2_dot(value, value);
+}
+
+task vec2_distance_sq takes left, right {
+    give vec2_length_sq(vec2_sub(left, right));
+}
+
+task vec3_add takes left, right {
+    give make Vec3 { x = left.x + right.x, y = left.y + right.y, z = left.z + right.z };
+}
+
+task vec3_sub takes left, right {
+    give make Vec3 { x = left.x - right.x, y = left.y - right.y, z = left.z - right.z };
+}
+
+task vec3_scale takes value, amount {
+    give make Vec3 { x = value.x * amount, y = value.y * amount, z = value.z * amount };
+}
+
+task vec3_dot takes left, right {
+    give left.x * right.x + left.y * right.y + left.z * right.z;
+}
+
+task vec3_length_sq takes value {
+    give vec3_dot(value, value);
+}
+
+task rect_contains takes area, point {
+    if point.x < area.x or point.y < area.y {
+        give no;
+    }
+    if point.x > area.x + area.width {
+        give no;
+    }
+    if point.y > area.y + area.height {
+        give no;
+    }
+    give yes;
+}

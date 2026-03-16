@@ -1,0 +1,244 @@
+import "./vendor/standabenoj/net/harbor.abj";
+import "./vendor/standabenoj/system/fs.abj";
+import "./vendor/standabenoj/system/io.abj";
+import "./vendor/standabenoj/system/async.abj";
+import "./vendor/standabenoj/system/time.abj";
+import "./vendor/standabenoj/core/path_tools.abj";
+import "./vendor/standabenoj/core/text_tools.abj";
+
+structure HarborApp {
+    server;
+    port;
+    title;
+    root;
+    started;
+}
+
+task harbor_site_root {
+    hold packaged = path_join3(current_path(), ".programdeps", "harbor\\public");
+    if dir_exists_at(packaged) {
+        give packaged;
+    }
+    give path_join3(current_path(), "examples", "harbor\\public");
+}
+
+task harbor_make_local takes port, title {
+    give make HarborApp {
+        server = 0,
+        port = port,
+        title = title,
+        root = harbor_site_root(),
+        started = no
+    };
+}
+
+task harbor_make_local_root takes port, title, root {
+    hold app = harbor_make_local(port, title);
+    change app.root = root;
+    give app;
+}
+
+task harbor_start takes app {
+    harbor_boot_site(app.root);
+    change app.server = harbor_http_local(app.port);
+    change app.started = app.server != 0;
+    give app;
+}
+
+task harbor_is_running takes app {
+    give app.started and app.server != 0;
+}
+
+task harbor_online_text takes app {
+    give "harbor online at http://localhost:" + to_text(app.port) + "/";
+}
+
+task harbor_online_text_plain takes port {
+    give "harbor online at http://localhost:" + to_text(port) + "/";
+}
+
+task harbor_log_banner takes app {
+    show "Harbor 1.0";
+    show "site: " + app.title;
+    show harbor_online_text(app);
+    show "press Ctrl+C to stop";
+    give nothing;
+}
+
+task harbor_log_banner_plain takes title, port {
+    show "Harbor 1.0";
+    show "site: " + title;
+    show harbor_online_text_plain(port);
+    show "press Ctrl+C to stop";
+    give nothing;
+}
+
+task harbor_group_path takes prefix, path {
+    if is_blank(prefix) or prefix == "/" {
+        give path;
+    }
+    if starts_text(path, "/") {
+        give prefix + path;
+    }
+    give prefix + "/" + path;
+}
+
+task harbor_route takes method, path {
+    give harbor_method() == method and harbor_path() == path;
+}
+
+task harbor_route_get takes path {
+    give harbor_route("GET", path);
+}
+
+task harbor_route_post takes path {
+    give harbor_route("POST", path);
+}
+
+task harbor_route_under takes prefix {
+    give harbor_path_starts(prefix);
+}
+
+task harbor_use_defaults {
+    give nothing;
+}
+
+task harbor_json_text takes title, port {
+    give harbor_render_json_info(title, port);
+}
+
+task harbor_reply_index takes app {
+    give harbor_serve_public(app.server, app.root);
+}
+
+task harbor_reply_static takes app {
+    give harbor_serve_public(app.server, app.root);
+}
+
+task harbor_reply_health takes app {
+    give harbor_send_text(app.server, 200, "OK", "ok");
+}
+
+task harbor_reply_api_info takes app {
+    give harbor_send_json(app.server, 200, "OK", harbor_json_text(app.title, app.port));
+}
+
+task harbor_reply_api_info_plain takes server, title, port {
+    give harbor_send_json(server, 200, "OK", harbor_json_text(title, port));
+}
+
+task harbor_reply_json_error takes app, code, status_text_value, message {
+    give harbor_send_json(app.server, code, status_text_value, "{\"ok\":false,\"error\":\"" + replace_text(message, "\"", "\\\"") + "\"}");
+}
+
+task harbor_try_preflight takes app {
+    give harbor_try_cors_preflight(app.server);
+}
+
+task harbor_try_builtin_routes takes app {
+    if harbor_try_preflight(app) {
+        give yes;
+    }
+    if harbor_route_get("/health") {
+        harbor_reply_health(app);
+        give yes;
+    }
+    if harbor_route_get("/") {
+        harbor_reply_index(app);
+        give yes;
+    }
+    if harbor_route_under("/static/") {
+        harbor_reply_static(app);
+        give yes;
+    }
+    give no;
+}
+
+task harbor_try_builtin_routes_plain takes server, root {
+    if harbor_try_cors_preflight(server) {
+        give yes;
+    }
+    if harbor_route_get("/health") {
+        give harbor_send_text(server, 200, "OK", "ok");
+    }
+    if harbor_route_get("/") {
+        give harbor_serve_public(server, root);
+    }
+    if harbor_route_under("/static/") {
+        give harbor_serve_public(server, root);
+    }
+    give no;
+}
+
+task harbor_async_demo takes title, port {
+    wait_ms(20);
+    give harbor_json_text(title, port);
+}
+
+task harbor_reply_async_info takes app {
+    hold app_title = app.title;
+    hold app_port = app.port;
+    hold job = launch harbor_async_demo(app_title, app_port);
+    if task_wait(job, 500) {
+        give harbor_send_json(app.server, 200, "OK", await_text(job));
+    }
+    give harbor_reply_json_error(app, 504, "Gateway Timeout", "async task did not finish in time");
+}
+
+task harbor_reply_async_info_plain takes server, title, port {
+    hold job = launch harbor_async_demo(title, port);
+    if task_wait(job, 500) {
+        give harbor_send_json(server, 200, "OK", await_text(job));
+    }
+    give harbor_send_json(server, 504, "Gateway Timeout", "{\"ok\":false,\"error\":\"async task did not finish in time\"}");
+}
+
+task harbor_method_guard takes app, method {
+    if harbor_method() == method {
+        give yes;
+    }
+    harbor_send_text(app.server, 405, "Method Not Allowed", "method not allowed");
+    give no;
+}
+
+task harbor_not_found takes app {
+    give harbor_send_text(app.server, 404, "Not Found", "route not found");
+}
+
+task harbor_not_found_plain takes server {
+    give harbor_send_text(server, 404, "Not Found", "route not found");
+}
+
+task harbor_send takes server, code, status_text_value, content_type, body {
+    unsafe {
+        webserver_set_status(code);
+        webserver_set_status_text(status_text_value);
+        webserver_clear_headers();
+        webserver_add_header("Content-Type", content_type);
+        webserver_add_header("Access-Control-Allow-Origin", "*");
+        webserver_add_header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+        webserver_add_header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        webserver_add_header("X-Powered-By", "Harbor/Abenojur");
+        give webserver_reply(server, body);
+    }
+}
+
+task harbor_send_text takes server, code, status_text_value, body {
+    give harbor_send(server, code, status_text_value, "text/plain; charset=utf-8", body);
+}
+
+task harbor_send_html takes server, code, status_text_value, body {
+    give harbor_send(server, code, status_text_value, "text/html; charset=utf-8", body);
+}
+
+task harbor_send_json takes server, code, status_text_value, body {
+    give harbor_send(server, code, status_text_value, "application/json", body);
+}
+
+task harbor_require_json_body takes server {
+    if has_piece(lower_text(harbor_header("Content-Type")), "application/json") {
+        give yes;
+    }
+    harbor_send_text(server, 400, "Bad Request", "expected application/json content-type");
+    give no;
+}

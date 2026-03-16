@@ -1,0 +1,176 @@
+task clear_headers {
+    give http_clear_headers();
+}
+
+task add_header takes name, value {
+    give http_add_header(name, value);
+}
+
+task set_text_content_type {
+    give add_header("Content-Type", "text/plain; charset=utf-8");
+}
+
+task set_json_content_type {
+    give add_header("Content-Type", "application/json");
+}
+
+task set_html_content_type {
+    give add_header("Content-Type", "text/html; charset=utf-8");
+}
+
+task set_form_content_type {
+    give add_header("Content-Type", "application/x-www-form-urlencoded");
+}
+
+task set_accept_json {
+    give add_header("Accept", "application/json");
+}
+
+task set_user_agent takes value {
+    give add_header("User-Agent", value);
+}
+
+task set_authorization takes value {
+    give add_header("Authorization", value);
+}
+
+task set_bearer_token takes token {
+    give set_authorization("Bearer " + token);
+}
+
+task set_accept takes value {
+    give add_header("Accept", value);
+}
+
+task set_content_type takes value {
+    give add_header("Content-Type", value);
+}
+
+task url_encode takes value {
+    give http_url_encode(value);
+}
+
+task query_pair takes name, value {
+    hold left = http_url_encode(name);
+    hold right = http_url_encode(value);
+    hold pair = left + "=";
+    give pair + right;
+}
+
+task query_join2 takes first, second {
+    give first + "&" + second;
+}
+
+task query_join3 takes first, second, third {
+    hold left = query_join2(first, second);
+    give left + "&" + third;
+}
+
+task get_text takes url {
+    give http_get(url);
+}
+
+task post_text takes url, body {
+    give http_post(url, body);
+}
+
+task put_text takes url, body {
+    give http_send("PUT", url, body);
+}
+
+task patch_text takes url, body {
+    give http_send("PATCH", url, body);
+}
+
+task delete_text takes url {
+    give http_send("DELETE", url, "");
+}
+
+task send_text takes method, url, body {
+    give http_send(method, url, body);
+}
+
+task send_json takes method, url, body {
+    clear_headers();
+    set_json_content_type();
+    set_accept_json();
+    give send_text(method, url, body);
+}
+
+task post_json takes url, body {
+    clear_headers();
+    set_json_content_type();
+    set_accept_json();
+    give send_text("POST", url, body);
+}
+
+task put_json takes url, body {
+    clear_headers();
+    set_json_content_type();
+    set_accept_json();
+    give send_text("PUT", url, body);
+}
+
+task patch_json takes url, body {
+    clear_headers();
+    set_json_content_type();
+    set_accept_json();
+    give send_text("PATCH", url, body);
+}
+
+task post_form takes url, body {
+    clear_headers();
+    set_form_content_type();
+    give send_text("POST", url, body);
+}
+
+task last_http_status {
+    give http_status();
+}
+
+task last_http_status_text {
+    give http_status_text();
+}
+
+task last_http_headers {
+    give http_response_headers();
+}
+
+task last_http_header takes name {
+    give http_last_header(name);
+}
+
+task header_or_blank takes name {
+    give last_http_header(name);
+}
+
+task last_http_ok {
+    hold code = last_http_status();
+    give code >= 200 and code < 300;
+}
+
+task last_http_created {
+    give last_http_status() == 201;
+}
+
+task last_http_client_error {
+    hold code = last_http_status();
+    give code >= 400 and code < 500;
+}
+
+task last_http_server_error {
+    hold code = last_http_status();
+    give code >= 500 and code < 600;
+}
+
+task ok_text_or_blank takes url {
+    hold text = get_text(url);
+    if last_http_ok() {
+        give text;
+    }
+    give "";
+}
+
+task download_text takes url, path {
+    give write_text(path, http_get(url));
+}

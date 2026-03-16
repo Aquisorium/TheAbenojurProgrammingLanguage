@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Harbor for Abenojur</title>
+    <link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+    <main class="page">
+        <section class="hero">
+            <p class="eyebrow">Abenojur + Harbor</p>
+            <h1>Site servido por uma biblioteca escrita em Abenojur</h1>
+            <p class="lead">
+                Esta pagina vem de <code>index.html</code> lido do disco pela lib local
+                <code>examples/harbor/harbor.abj</code>.
+            </p>
+            <div class="actions">
+                <a href="/api">Abrir /api</a>
+                <a href="/health">Abrir /health</a>
+                <a href="/static/site.css">Abrir CSS</a>
+            </div>
+        </section>
+
+        <section class="grid">
+            <article class="card">
+                <h2>Rotas prontas</h2>
+                <ul>
+                    <li><code>/</code> pagina HTML</li>
+                    <li><code>/api</code> JSON</li>
+                    <li><code>/health</code> texto simples</li>
+                    <li><code>/static/*</code> assets publicos</li>
+                </ul>
+            </article>
+
+            <article class="card">
+                <h2>Persistencia</h2>
+                <p>
+                    O processo fica em loop aceitando requests continuamente ate voce fechar o programa.
+                </p>
+            </article>
+
+            <article class="card">
+                <h2>Arquitetura</h2>
+                <p>
+                    O servidor importa uma lib local separada, e a lib usa IO, fs e webserver da linguagem.
+                </p>
+            </article>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,81 @@
+import "text_tools.abj";
+
+task path_join2 takes left, right {
+    if is_blank(left) {
+        give right;
+    }
+    if is_blank(right) {
+        give left;
+    }
+
+    hold clean_left = replace_text(left, "/", "\\");
+    hold clean_right = replace_text(right, "/", "\\");
+
+    if ends_text(clean_left, "\\") {
+        if starts_text(clean_right, "\\") {
+            give clean_left + after_text(clean_right, "\\");
+        }
+        give clean_left + clean_right;
+    }
+
+    if starts_text(clean_right, "\\") {
+        give clean_left + clean_right;
+    }
+    give clean_left + "\\" + clean_right;
+}
+
+task path_join3 takes first, second, third {
+    give path_join2(path_join2(first, second), third);
+}
+
+task path_file_name takes path {
+    hold clean = replace_text(path, "/", "\\");
+    if has_piece(clean, "\\") {
+        give after_text(clean, "\\");
+    }
+    give clean;
+}
+
+task path_extension takes path {
+    hold name = path_file_name(path);
+    if has_piece(name, ".") {
+        give after_text(name, ".");
+    }
+    give "";
+}
+
+task path_has_extension takes path, extension {
+    give lower_text(path_extension(path)) == lower_text(extension);
+}
+
+task path_parent takes path {
+    hold clean = replace_text(path, "/", "\\");
+    if ends_text(clean, "\\") {
+        change clean = before_text(clean, "\\");
+    }
+    if has_piece(clean, "\\") {
+        give before_text(clean, "\\");
+    }
+    give clean;
+}
+
+task path_stem takes path {
+    hold name = path_file_name(path);
+    if has_piece(name, ".") {
+        give before_text(name, ".");
+    }
+    give name;
+}
+
+task path_change_extension takes path, extension {
+    hold parent = path_parent(path);
+    hold stem = path_stem(path);
+    hold suffix = extension;
+    if starts_text(suffix, ".") {
+        change suffix = after_text(suffix, ".");
+    }
+    if is_blank(parent) or parent == path {
+        give stem + "." + suffix;
+    }
+    give path_join2(parent, stem + "." + suffix);
+}

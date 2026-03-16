@@ -1,0 +1,354 @@
+import "../system/fs.abj";
+import "../system/io.abj";
+import "../core/text_tools.abj";
+import "../core/path_tools.abj";
+
+task harbor_http_local takes port {
+    unsafe {
+        give webserver_bind("http://localhost:" + to_text(port) + "/");
+    }
+}
+
+task harbor_http_all takes port {
+    unsafe {
+        give webserver_bind("http://*:" + to_text(port) + "/");
+    }
+}
+
+task harbor_https_local takes port {
+    unsafe {
+        give webserver_bind("https://localhost:" + to_text(port) + "/");
+    }
+}
+
+task harbor_https_all takes port {
+    unsafe {
+        give webserver_bind("https://*:" + to_text(port) + "/");
+    }
+}
+
+task harbor_limit takes server, max_requests, window_seconds {
+    unsafe {
+        give webserver_set_rate_limit(server, max_requests, window_seconds);
+    }
+}
+
+task harbor_next takes server {
+    unsafe {
+        give webserver_receive(server);
+    }
+}
+
+task harbor_close takes server {
+    unsafe {
+        give webserver_close(server);
+    }
+}
+
+task harbor_method {
+    unsafe {
+        give webserver_last_method();
+    }
+}
+
+task harbor_path {
+    unsafe {
+        give webserver_last_path();
+    }
+}
+
+task harbor_query {
+    unsafe {
+        give webserver_last_query();
+    }
+}
+
+task harbor_body {
+    unsafe {
+        give webserver_last_body();
+    }
+}
+
+task harbor_header takes name {
+    unsafe {
+        give webserver_last_header(name);
+    }
+}
+
+task harbor_header_or_blank takes name {
+    give harbor_header(name);
+}
+
+task harbor_remote {
+    unsafe {
+        give webserver_last_remote_address();
+    }
+}
+
+task harbor_log_request {
+    show harbor_method() + " " + harbor_path() + " from " + harbor_remote();
+    give nothing;
+}
+
+task harbor_is_get takes path {
+    give harbor_method() == "GET" and harbor_path() == path;
+}
+
+task harbor_is_post takes path {
+    give harbor_method() == "POST" and harbor_path() == path;
+}
+
+task harbor_is_put takes path {
+    give harbor_method() == "PUT" and harbor_path() == path;
+}
+
+task harbor_is_patch takes path {
+    give harbor_method() == "PATCH" and harbor_path() == path;
+}
+
+task harbor_is_delete takes path {
+    give harbor_method() == "DELETE" and harbor_path() == path;
+}
+
+task harbor_is_options takes path {
+    give harbor_method() == "OPTIONS" and harbor_path() == path;
+}
+
+task harbor_is_head takes path {
+    give harbor_method() == "HEAD" and harbor_path() == path;
+}
+
+task harbor_path_starts takes prefix {
+    give starts_text(harbor_path(), prefix);
+}
+
+task harbor_path_after takes prefix {
+    give after_text(harbor_path(), prefix);
+}
+
+task harbor_reply takes server, code, status_text_value, content_type, body {
+    unsafe {
+        webserver_set_status(code);
+        webserver_set_status_text(status_text_value);
+        webserver_clear_headers();
+        webserver_add_header("Content-Type", content_type);
+        give webserver_reply(server, body);
+    }
+}
+
+task harbor_reply_text takes server, body {
+    give harbor_reply(server, 200, "OK", "text/plain; charset=utf-8", body);
+}
+
+task harbor_reply_html takes server, body {
+    give harbor_reply(server, 200, "OK", "text/html; charset=utf-8", body);
+}
+
+task harbor_reply_json takes server, body {
+    give harbor_reply(server, 200, "OK", "application/json", body);
+}
+
+task harbor_reply_html_status takes server, code, status_text_value, body {
+    give harbor_reply(server, code, status_text_value, "text/html; charset=utf-8", body);
+}
+
+task harbor_reply_json_status takes server, code, status_text_value, body {
+    give harbor_reply(server, code, status_text_value, "application/json", body);
+}
+
+task harbor_reply_no_content takes server {
+    give harbor_reply(server, 204, "No Content", "text/plain; charset=utf-8", "");
+}
+
+task harbor_reply_status_text takes server, code, status_text_value, body {
+    give harbor_reply(server, code, status_text_value, "text/plain; charset=utf-8", body);
+}
+
+task harbor_reply_not_found takes server, body {
+    give harbor_reply_status_text(server, 404, "Not Found", body);
+}
+
+task harbor_reply_bad_request takes server, body {
+    give harbor_reply_status_text(server, 400, "Bad Request", body);
+}
+
+task harbor_reply_method_not_allowed takes server, body {
+    give harbor_reply_status_text(server, 405, "Method Not Allowed", body);
+}
+
+task harbor_reply_too_many_requests takes server, body {
+    give harbor_reply_status_text(server, 429, "Too Many Requests", body);
+}
+
+task harbor_reply_json_error takes server, code, status_text_value, message {
+    hold body = "{\"ok\":false,\"error\":\"";
+    change body = body + replace_text(message, "\"", "\\\"");
+    change body = body + "\"}";
+    give harbor_reply_json_status(server, code, status_text_value, body);
+}
+
+task harbor_enable_cors {
+    unsafe {
+        webserver_add_header("Access-Control-Allow-Origin", "*");
+        webserver_add_header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+        webserver_add_header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        give nothing;
+    }
+}
+
+task harbor_set_cache_seconds takes seconds {
+    unsafe {
+        webserver_add_header("Cache-Control", "public, max-age=" + to_text(seconds));
+        give nothing;
+    }
+}
+
+task harbor_try_cors_preflight takes server {
+    if harbor_method() == "OPTIONS" {
+        harbor_enable_cors();
+        give harbor_reply_no_content(server);
+    }
+    give no;
+}
+
+task harbor_authorization {
+    give harbor_header("Authorization");
+}
+
+task harbor_bearer_token {
+    hold auth = harbor_authorization();
+    if starts_text(auth, "Bearer ") {
+        give after_text(auth, "Bearer ");
+    }
+    give "";
+}
+
+task harbor_has_bearer {
+    give has_text(harbor_bearer_token());
+}
+
+task harbor_require_bearer takes server {
+    if harbor_has_bearer() {
+        give yes;
+    }
+    give harbor_reply_json_error(server, 401, "Unauthorized", "missing bearer token");
+}
+
+task harbor_require_method takes server, method {
+    if harbor_method() == method {
+        give yes;
+    }
+    give harbor_reply_method_not_allowed(server, "method not allowed");
+}
+
+task harbor_require_json takes server {
+    if has_piece(lower_text(harbor_header("Content-Type")), "application/json") {
+        give yes;
+    }
+    give harbor_reply_bad_request(server, "expected application/json content-type");
+}
+
+task harbor_guess_content_type takes path {
+    if ends_text(path, ".html") {
+        give "text/html; charset=utf-8";
+    }
+    if ends_text(path, ".css") {
+        give "text/css; charset=utf-8";
+    }
+    if ends_text(path, ".js") {
+        give "application/javascript; charset=utf-8";
+    }
+    if ends_text(path, ".json") {
+        give "application/json";
+    }
+    if ends_text(path, ".svg") {
+        give "image/svg+xml";
+    }
+    if ends_text(path, ".txt") {
+        give "text/plain; charset=utf-8";
+    }
+    if ends_text(path, ".png") {
+        give "image/png";
+    }
+    if ends_text(path, ".jpg") {
+        give "image/jpeg";
+    }
+    if ends_text(path, ".jpeg") {
+        give "image/jpeg";
+    }
+    if ends_text(path, ".ico") {
+        give "image/x-icon";
+    }
+    give "application/octet-stream";
+}
+
+task harbor_safe_public_path takes root {
+    hold incoming = harbor_path();
+    if incoming == "/" {
+        give root + "\\index.html";
+    }
+    if starts_text(incoming, "/") {
+        change incoming = after_text(incoming, "/");
+    }
+    if has_piece(incoming, "..") {
+        give "";
+    }
+    hold file_path = replace_text(incoming, "/", "\\");
+    give root + "\\" + file_path;
+}
+
+task harbor_serve_file takes server, file_path {
+    if exists(file_path) {
+        hold body = read_all(file_path);
+        hold content_type = harbor_guess_content_type(file_path);
+        unsafe {
+            webserver_set_status(200);
+            webserver_set_status_text("OK");
+            webserver_clear_headers();
+            webserver_add_header("Content-Type", content_type);
+            webserver_add_header("Cache-Control", "no-cache");
+            give webserver_reply(server, body);
+        }
+    }
+
+    give harbor_reply_not_found(server, "file not found");
+}
+
+task harbor_serve_public takes server, root {
+    hold file_path = harbor_safe_public_path(root);
+    if is_blank(file_path) {
+        give harbor_reply_bad_request(server, "invalid path");
+    }
+    give harbor_serve_file(server, file_path);
+}
+
+task harbor_serve_spa takes server, root, fallback_file {
+    hold file_path = harbor_safe_public_path(root);
+    if is_blank(file_path) {
+        give harbor_reply_bad_request(server, "invalid path");
+    }
+    if exists(file_path) {
+        give harbor_serve_file(server, file_path);
+    }
+    give harbor_serve_file(server, path_join2(root, fallback_file));
+}
+
+task harbor_boot_text_site takes root {
+    give ensure_dir(root);
+}
+
+task harbor_boot_default_index takes root, title, subtitle {
+    hold path = root + "\\index.html";
+    if exists(path) {
+        give yes;
+    }
+
+    hold html = "<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>";
+    change html = html + title;
+    change html = html + "</title></head><body><h1>";
+    change html = html + title;
+    change html = html + "</h1><p>";
+    change html = html + subtitle;
+    change html = html + "</p></body></html>\n";
+    give write_all(path, html);
+}
